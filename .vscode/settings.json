@@ -1,0 +1,12 @@
+{
+    "java.import.gradle.wrapper.enabled": true,
+    "java.import.gradle.java.home": "/home/nathan/.local/share/mise/installs/java/17.0.2",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-17",
+            "path": "/home/nathan/.local/share/mise/installs/java/17.0.2",
+            "default": true
+        }
+    ],
+    "java.configuration.updateBuildConfiguration": "automatic"
+}
