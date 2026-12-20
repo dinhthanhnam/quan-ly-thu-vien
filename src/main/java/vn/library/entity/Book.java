@@ -18,6 +18,9 @@ public class Book {
     @Column(nullable = false)
     private int availableCopies;
 
+    @Column(length = 2048)
+    private String imageUrl;
+
     // Khóa cố định của sách mẫu, dùng để nhận diện khi khởi động lại.
     @Column(unique = true, length = 50)
     private String sampleCode;
@@ -39,9 +42,11 @@ public class Book {
     public String getTitle() { return title; }
     public String getAuthor() { return author; }
     public int getAvailableCopies() { return availableCopies; }
+    public String getImageUrl() { return imageUrl; }
     public String getSampleCode() { return sampleCode; }
 
     public void setTitle(String title) { this.title = title; }
     public void setAuthor(String author) { this.author = author; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public void setAvailableCopies(int availableCopies) { this.availableCopies = availableCopies; }
 }

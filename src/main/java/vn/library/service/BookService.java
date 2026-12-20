@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDateTime;
 
 @Service
@@ -21,12 +22,14 @@ public class BookService {
     private final BookRepository bookRepository;
     private final LoanRepository loanRepository;
     private final UserRepository userRepository;
+    private final CloudinaryService cloudinaryService;
 
     public BookService(BookRepository bookRepository, LoanRepository loanRepository,
-                       UserRepository userRepository) {
+                       UserRepository userRepository, CloudinaryService cloudinaryService) {
         this.bookRepository = bookRepository;
         this.loanRepository = loanRepository;
         this.userRepository = userRepository;
+        this.cloudinaryService = cloudinaryService;
     }
 
     public BookPageResponse list(int page, int size) {
@@ -44,17 +47,23 @@ public class BookService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy sách")));
     }
 
-    public BookResponse create(BookRequest request) {
-        Book book = new Book(request.title(), request.author(), request.availableCopies());
+    public BookResponse create(BookRequest request, MultipartFile image) {
+        Book book = new Book(request.getTitle(), request.getAuthor(), request.getAvailableCopies());
+        if (image != null && !image.isEmpty()) {
+            book.setImageUrl(cloudinaryService.uploadImage(image));
+        }
         return toBookResponse(bookRepository.save(book));
     }
 
     @Transactional
-    public BookResponse update(Long id, BookRequest request) {
+    public BookResponse update(Long id, BookRequest request, MultipartFile image) {
         Book book = findBookForUpdate(id);
-        book.setTitle(request.title());
-        book.setAuthor(request.author());
-        book.setAvailableCopies(request.availableCopies());
+        if (image != null && !image.isEmpty()) {
+            book.setImageUrl(cloudinaryService.uploadImage(image));
+        }
+        book.setTitle(request.getTitle());
+        book.setAuthor(request.getAuthor());
+        book.setAvailableCopies(request.getAvailableCopies());
         return toBookResponse(bookRepository.save(book));
     }
 
@@ -109,7 +118,7 @@ public class BookService {
 
     private BookResponse toBookResponse(Book book) {
         return new BookResponse(book.getId(), book.getTitle(), book.getAuthor(),
-                book.getAvailableCopies(), book.getSampleCode());
+                book.getAvailableCopies(), book.getSampleCode(), book.getImageUrl());
     }
 
     private LoanResponse toLoanResponse(Loan loan) {

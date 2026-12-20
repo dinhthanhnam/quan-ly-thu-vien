@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Quản lý thư viện",
-    "description": "Bấm 01–15 theo thứ tự hoặc Run collection. Login tự lưu token. Nếu dán thủ công, copy accessToken từ response, chọn Authorization > Bearer Token và dán token (không thêm chữ Bearer). Kiểm tra lại GET 12 sau 13 để xác nhận số bản giữ nguyên.",
+    "description": "Bấm 01–15 theo thứ tự hoặc Run collection. Login tự lưu token. Nếu dán thủ công, copy accessToken từ response, chọn Authorization > Bearer Token và dán token (không thêm chữ Bearer). Kiểm tra lại GET 12 sau 13 để xác nhận số bản giữ nguyên. Request 03 và 05 dùng multipart/form-data, ảnh tùy chọn. Bật dòng image và chọn file trên máy để thử Cloudinary.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -142,12 +142,7 @@
       "name": "03 Thêm sách",
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/books",
           "host": [
@@ -168,15 +163,25 @@
             }
           ]
         },
-        "description": "Mong đợi HTTP 201. Lưu ID sách thêm mới.",
+        "description": "Mong đợi HTTP 201. Lưu ID sách thêm mới. Body form-data: book là JSON (Content-Type application/json), image là file tùy chọn. Bật dòng image và chọn một ảnh nếu đã cấu hình Cloudinary. Có thể bỏ image để chạy CRUD bình thường.",
         "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Sách thực hành Postman\",\n  \"author\": \"Học viên\",\n  \"availableCopies\": 2\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "book",
+              "value": "{\n  \"title\": \"Sách thực hành Postman\",\n  \"author\": \"Học viên\",\n  \"availableCopies\": 2\n}",
+              "type": "text",
+              "contentType": "application/json",
+              "description": "Thông tin sách, MIME application/json"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": [],
+              "disabled": true,
+              "description": "Bật checkbox và chọn ảnh JPG/PNG nếu muốn upload Cloudinary"
             }
-          }
+          ]
         }
       },
       "event": [
@@ -243,12 +248,7 @@
       "name": "05 Sửa sách",
       "request": {
         "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/books/{{newBookId}}",
           "host": [
@@ -270,15 +270,25 @@
             }
           ]
         },
-        "description": "Mong đợi HTTP 200. ",
+        "description": "Mong đợi HTTP 200.  Body form-data: book là JSON (Content-Type application/json), image là file tùy chọn. Bật dòng image và chọn một ảnh nếu đã cấu hình Cloudinary. Có thể bỏ image để chạy CRUD bình thường. Nếu không gửi image mới, imageUrl giữ nguyên.",
         "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Sách thực hành đã sửa\",\n  \"author\": \"Học viên\",\n  \"availableCopies\": 4\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "book",
+              "value": "{\n  \"title\": \"Sách thực hành đã sửa\",\n  \"author\": \"Học viên\",\n  \"availableCopies\": 4\n}",
+              "type": "text",
+              "contentType": "application/json",
+              "description": "Thông tin sách, MIME application/json"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": [],
+              "disabled": true,
+              "description": "Bật checkbox và chọn ảnh JPG/PNG nếu muốn upload Cloudinary"
             }
-          }
+          ]
         }
       },
       "event": [

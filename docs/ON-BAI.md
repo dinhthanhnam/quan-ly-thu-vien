@@ -10,12 +10,13 @@ Toàn bộ Java nằm trong `src/main/java/vn/library/`.
 | controller/AuthController.java | Nhận yêu cầu đăng nhập |
 | controller/BookController.java | Nhận các yêu cầu sách |
 | service/AuthService.java | Kiểm tra mật khẩu và gọi sinh JWT |
-| service/BookService.java | Xử lý danh sách, CRUD, mượn, trả |
+| service/BookService.java | Xử lý danh sách, CRUD, mượn, trả và lưu URL ảnh bìa |
+| service/CloudinaryService.java | Upload file ảnh và trả URL |
 | repository/UserRepository.java | Tìm tài khoản |
 | repository/BookRepository.java | Truy vấn sách |
 | repository/LoanRepository.java | Tìm phiếu mượn |
 | entity/User.java, Book.java, Loan.java | Ánh xạ ba bảng MySQL |
-| dto/*.java | Dữ liệu nhận vào và trả về API |
+| dto/*.java | Các lớp POJO chứa dữ liệu nhận vào và trả về API, có constructor, getter và setter |
 | security/JwtService.java | Sinh và kiểm JWT |
 | security/JwtFilter.java | Đọc Bearer Token và xác định người dùng |
 | config/SecurityConfig.java | Định nghĩa quyền và chế độ stateless |
@@ -60,7 +61,7 @@ Khi trả ở request 11, `BookController.returnBook()` gọi `BookService.retur
 
 ### Vì sao dùng DTO?
 
-DTO định nghĩa dữ liệu API được nhận và được trả, ví dụ BookRequest chứa title, author và availableCopies. BookResponse chứa ID, tên sách, tác giả, số bản và mã sách mẫu. Entity dùng cho ánh xạ MySQL. Trong AuthService và BookService, các hàm tạo DTO bằng tay nên dễ lần theo và không để lộ passwordHash.
+DTO định nghĩa dữ liệu API được nhận và được trả, ví dụ BookRequest chứa title, author và availableCopies. BookResponse chứa ID, tên sách, tác giả, số bản, mã sách mẫu và URL ảnh bìa. Entity dùng cho ánh xạ MySQL. Trong AuthService và BookService, các hàm tạo DTO bằng tay nên dễ lần theo và không để lộ passwordHash.
 
 ### Vì sao lấy người mượn từ token?
 
@@ -120,3 +121,14 @@ BookService.borrow() và returnBook() tác động đồng thời đến books v
 - 2:15–3:00. Bấm 13, 14, 15. Giải thích 409 trả lần hai, 403 sai quyền, 401 thiếu token. Bấm lại 12 để thấy số bản giữ nguyên.
 
 Tập demo với app đang chạy và collection đã import. Khi thầy hỏi, mở đúng file và hàm, giải thích bằng lời của mình.
+
+## 6. Thêm hoặc sửa sách kèm ảnh
+
+Request 03 và 05 dùng multipart/form-data. Trong cùng request, phần book chứa JSON được Spring chuyển thành BookRequest qua @RequestPart, phần image chứa MultipartFile.
+
+1. `BookController.createWithImage()` hoặc `updateWithImage()` nhận hai phần dữ liệu, kiểm tra BookRequest bằng @Valid và gọi BookService.
+2. `BookService.create()` hoặc `update()` gọi `CloudinaryService.uploadImage()` nếu có ảnh. SDK gửi file đến Cloudinary và lấy secure_url.
+3. BookService gán URL vào Book.imageUrl, gọi bookRepository.save() để lưu sách vào MySQL rồi trả BookResponse có imageUrl.
+4. Nếu bỏ file khi sửa sách, BookService giữ ảnh cũ. Khi dùng JSON thông thường, BookController.create() hoặc update() vẫn gọi cùng nghiệp vụ với image bằng null.
+
+**@RequestBody và @RequestPart khác nhau thế nào?** @RequestBody dùng để nhận JSON của toàn bộ request. @RequestPart dùng khi request multipart có nhiều phần, giúp Spring đọc JSON và file riêng trong cùng một request.
